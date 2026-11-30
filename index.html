@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carta bajo las estrellas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-deep: #040b18;
+      --bg-mid: #091d3a;
+      --card-bg: rgba(10, 26, 52, 0.84);
+      --card-border: rgba(110, 198, 255, 0.28);
+      --accent-cyan: #5ce1ff;
+      --accent-gold: #ffd166;
+      --text-main: #f2f8ff;
+      --text-soft: #b6d1f0;
+      --error: #ff6b8b;
+      --success: #5ef2c2;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 50% 0%, #153c73 0%, var(--bg-mid) 42%, var(--bg-deep) 100%);
+      overflow-x: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+
+    #estrellas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .contenedor {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .tarjeta {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 34px 28px;
+      box-shadow:
+        0 24px 60px rgba(0, 5, 15, 0.75),
+        0 0 36px rgba(92, 225, 255, 0.12);
+    }
+
+    .encabezado {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .etiqueta {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      background: rgba(92, 225, 255, 0.12);
+      border: 1px solid rgba(92, 225, 255, 0.3);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-family: "Playfair Display", serif;
+      font-size: clamp(1.85rem, 4.5vw, 2.65rem);
+      line-height: 1.2;
+      color: #ffffff;
+      text-shadow: 0 0 24px rgba(92, 225, 255, 0.25);
+      margin-bottom: 10px;
+    }
+
+    .subtitulo {
+      color: var(--text-soft);
+      font-size: 0.98rem;
+      line-height: 1.6;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .acertijos-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .acertijo-item {
+      background: rgba(5, 16, 34, 0.65);
+      border: 1px solid rgba(110, 198, 255, 0.18);
+      border-radius: 16px;
+      padding: 16px 18px;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .acertijo-item:hover {
+      border-color: rgba(92, 225, 255, 0.42);
+    }
+
+    .acertijo-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .acertijo-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .btn-pista {
+      background: transparent;
+      border: 1px solid rgba(92, 225, 255, 0.32);
+      color: var(--accent-cyan);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .btn-pista:hover {
+      background: rgba(92, 225, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .acertijo-texto {
+      font-size: 0.96rem;
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+
+    .pista-caja {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(110, 198, 255, 0.22);
+      font-size: 0.88rem;
+      color: var(--accent-gold);
+    }
+
+    .pista-caja.visible {
+      display: block;
+    }
+
+    .codigo-seccion {
+      text-align: center;
+      padding-top: 8px;
+    }
+
+    .codigo-label {
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      margin-bottom: 16px;
+    }
+
+    .recuadros-cifras {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .cifra-input {
+      width: 58px;
+      height: 68px;
+      text-align: center;
+      font-family: "Playfair Display", serif;
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: rgba(4, 13, 28, 0.9);
+      border: 2px solid rgba(110, 198, 255, 0.35);
+      border-radius: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+
+    .cifra-input:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 18px rgba(92, 225, 255, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .cifra-input.correcto {
+      border-color: var(--success);
+      box-shadow: 0 0 14px rgba(94, 242, 194, 0.25);
+    }
+
+    .cifra-input.error {
+      border-color: var(--error);
+      animation: sacudir 0.32s ease;
+    }
+
+    @keyframes sacudir {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .estado-mensaje {
+      min-height: 22px;
+      font-size: 0.9rem;
+      color: var(--error);
+      margin-bottom: 14px;
+    }
+
+    .btn-principal {
+      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 28px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-principal:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(92, 225, 255, 0.35);
+    }
+
+    /* Carta desbloqueada */
+    .carta-revelada {
+      display: none;
+      animation: aparecer 0.65s ease forwards;
+    }
+
+    .carta-revelada.activa {
+      display: block;
+    }
+
+    .bloqueo-vista.oculta {
+      display: none;
+    }
+
+    @keyframes aparecer {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .versiculo-cinta {
+      font-style: italic;
+      font-family: "Playfair Display", serif;
+      color: var(--accent-gold);
+      background: rgba(255, 209, 102, 0.08);
+      border-left: 3px solid var(--accent-gold);
+      padding: 12px 16px;
+      border-radius: 0 12px 12px 0;
+      margin: 20px 0;
+      line-height: 1.55;
+      font-size: 1rem;
+    }
+
+    .cuerpo-carta p {
+      font-family: "Playfair Display", serif;
+      font-size: 1.12rem;
+      line-height: 1.82;
+      color: #f6faff;
+      margin-bottom: 16px;
+    }
+
+    .firma {
+      margin-top: 24px;
+      font-family: "Playfair Display", serif;
+      font-style: italic;
+      font-size: 1.22rem;
+      color: var(--accent-cyan);
+    }
+
+    .acciones-carta {
+      margin-top: 28px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-secundario {
+      background: rgba(92, 225, 255, 0.1);
+      border: 1px solid rgba(92, 225, 255, 0.35);
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-secundario:hover {
+      color: #ffffff;
+      border-color: var(--accent-cyan);
+    }
+
+    @media (max-width: 480px) {
+      .tarjeta {
+        padding: 24px 18px;
+      }
+
+      .cifra-input {
+        width: 50px;
+        height: 58px;
+        font-size: 1.65rem;
+      }
+
+      .recuadros-cifras {
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="estrellas"></canvas>
+
+  <main class="contenedor">
+    <section class="tarjeta">
+      <!-- VISTA DE ACERTIJOS -->
+      <div class="bloqueo-vista" id="vistaBloqueo">
+        <header class="encabezado">
+          <span class="etiqueta">Código de 4 cifras</span>
+          <h1>Una carta bajo las estrellas</h1>
+          <p class="subtitulo">
+            Resuelve cada acertijo para obtener un dígito. Escribe solo el número que corresponde a cada uno y abre la carta.
+          </p>
+        </header>
+
+        <div class="acertijos-lista">
+          <article class="acertijo-item">
+            <div class="acertijo-top">
+              <span class="acertijo-num">Acertijo 1 · 1.ª cifra</span>
+              <button type="button" class="btn-pista" data-target="pista1">Ver pista</button>
+            </div>
+            <p class="acertijo-texto">
+              En cuántos días creó Dios los cielos, la tierra y todo lo que hay en ellos antes de reposar (Génesis 2:2).
+            </p>
+            <div class="pista-caja" id="pista1">Pista: Es el número de días de trabajo antes del día de descanso.</div>
+          </article>
+
+          <article class="acertijo-item">
+            <div class="acertijo-top">
+              <span class="acertijo-num">Acertijo 2 · 2.ª cifra</span>
+              <button type="button" class="btn-pista" data-target="pista2">Ver pista</button>
+            </div>
+            <p class="acertijo-texto">
+              Cuántos hijos tenía Jacob oficialmente antes de que naciera Benjamín y se completaran las doce tribus de Israel.
+            </p>
+            <div class="pista-caja" id="pista2">Pista: Piensa en las doce tribus y réstale uno.</div>
+          </article>
+
+          <article class="acertijo-item">
+            <div class="acertijo-top">
+              <span class="acertijo-num">Acertijo 3 · 3.ª cifra</span>
+              <button type="button" class="btn-pista" data-target="pista3">Ver pista</button>
+            </div>
+            <p class="acertijo-texto">
+              Cuántos panes y cuántos peces multiplicó Jesús para alimentar a la multitud: toma el número de panes.
+            </p>
+            <div class="pista-caja" id="pista3">Pista: Son más de dos, pero menos de los peces.</div>
+          </article>
+
+          <article class="acertijo-item">
+            <div class="acertijo-top">
+              <span class="acertijo-num">Acertijo 4 · 4.ª cifra</span>
+              <button type="button" class="btn-pista" data-target="pista4">Ver pista</button>
+            </div>
+            <p class="acertijo-texto">
+              En las bienaventuranzas (Mateo 5), ¿cuántas frases comienzan con «Bienaventurados...» en la Reina-Valera?
+            </p>
+            <div class="pista-caja" id="pista4">Pista: Está entre 7 y 10; cuenta las bienaventuranzas del sermón.</div>
+          </article>
+        </div>
+
+        <div class="codigo-seccion">
+          <p class="codigo-label">Escribe cada cifra en su recuadro:</p>
+          <div class="recuadros-cifras" role="group" aria-label="Contraseña de 4 dígitos">
+            <input type="text" inputmode="numeric" maxlength="1" class="cifra-input" data-index="0" aria-label="Primera cifra" />
+            <input type="text" inputmode="numeric" maxlength="1" class="cifra-input" data-index="1" aria-label="Segunda cifra" />
+            <input type="text" inputmode="numeric" maxlength="1" class="cifra-input" data-index="2" aria-label="Tercera cifra" />
+            <input type="text" inputmode="numeric" maxlength="1" class="cifra-input" data-index="3" aria-label="Cuarta cifra" />
+          </div>
+          <p class="estado-mensaje" id="mensajeEstado" aria-live="polite"></p>
+          <button type="button" class="btn-principal" id="btnDesbloquear">Abrir carta</button>
+        </div>
+      </div>
+
+      <!-- VISTA DE CARTA DESBLOQUEADA -->
+      <div class="carta-revelada" id="vistaCarta">
+        <header class="encabezado">
+          <span class="etiqueta">Carta abierta</span>
+          <h1>Para ti, con todo mi cariño</h1>
+        </header>
+
+        <blockquote class="versiculo-cinta">
+          «El amor es sufrido, es benigno; el amor no tiene envidia... todo lo cree, todo lo espera, todo lo soporta.» — 1 Corintios 13:4, 7 
+        </blockquote>
+
+        <div class="cuerpo-carta">
+          <p>❤️Hola kendra❤️,</p>
+          <p>
+           Si llegaste hasta aquí, es porque lograste descifrar cada una de las pistas, y la verdad es que no me sorprende en absoluto. Quise preparar este pequeño espacio desde cero, línea por línea, porque sentía que un mensaje normal no alcanzaba para decirte todo lo que he venido pensando y sintiendo en silencio.
+Desde que empezamos a hablar y a coincidir más, hay algo en ti que me llama muchísimo la atención: la paz y la autenticidad con la que ves la vida. En un mundo donde casi todo va demasiado rápido y a veces se siente tan superficial, encontrar a alguien con tus valores, con esa firmeza en su fe y con una manera tan genuina de tratar a los demás es algo que valoro muchísimo.
+Admiro de verdad la luz que proyectas sin siquiera intentarlo. Me gusta cómo piensas, tu sentido del humor, los detalles que te importan y esa calma tan especial que se siente cuando platicamos. Cada conversación contigo me deja con ganas de seguir conociéndote más, de escuchar tus historias, tus sueños, tus metas y todo aquello que hace vibrar tu corazón.
+Quise poner estas palabras bajo un cielo lleno de estrellas porque me recuerdan que hay cosas que brillan con luz propia incluso en medio de la noche, y tú eres una de ellas. A veces uno pasa días guardándose cosas por miedo a complicar las cosas o a decir algo que no corresponda, pero hoy preferí ser honesto contigo desde el cariño y el respeto que te tengo.
+Me gustas. Me gusta tu forma de ser, la energía que transmites y lo que me haces sentir cuando hablamos. Te lo digo con toda claridad y sin rodeos, porque creo que mereces saberlo, pero también quiero que lo recibas con total tranquilidad: está bien si yo a ti no. No hay presión, ni compromiso, ni incomodidad de mi parte; simplemente te lo quería decir, porque era algo sincero que llevaba dentro y quería que lo supieras.
+Pase lo que pase más adelante, sigo valorando muchísimo tu persona y el tiempo que hemos compartido. Gracias por ser tal como eres y por hacer que estos días se sientan un poco más bonitos. Ojalá estas palabras te lleguen con el mismo cariño con el que fueron escritas.
+Con mucho cariño
+          </p>
+          <p>
+             
+          </p>
+          <p>
+           
+          </p>
+          <p class="firma">Con mucho cariño,<br />Daniel❤️</p>
+        </div>
+
+        <div class="acciones-carta">
+          <button type="button" class="btn-secundario" id="btnBloquear">Volver a bloquear</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Contraseña: 6 - 1 - 5 - 9
+    const CLAVE_CORRECTA = ["6", "1", "5", "9"];
+
+    const inputs = Array.from(document.querySelectorAll(".cifra-input"));
+    const btnDesbloquear = document.getElementById("btnDesbloquear");
+    const btnBloquear = document.getElementById("btnBloquear");
+    const mensajeEstado = document.getElementById("mensajeEstado");
+    const vistaBloqueo = document.getElementById("vistaBloqueo");
+    const vistaCarta = document.getElementById("vistaCarta");
+
+    // Botones de pista
+    document.querySelectorAll(".btn-pista").forEach((boton) => {
+      boton.addEventListener("click", () => {
+        const caja = document.getElementById(boton.dataset.target);
+        const visible = caja.classList.toggle("visible");
+        boton.textContent = visible ? "Ocultar pista" : "Ver pista";
+      });
+    });
+
+    // Manejo de cada casilla de dígito
+    inputs.forEach((input, idx) => {
+      input.addEventListener("input", () => {
+        input.value = input.value.replace(/[^0-9]/g, "").slice(0, 1);
+        input.classList.remove("error");
+        mensajeEstado.textContent = "";
+
+        if (input.value && idx < inputs.length - 1) {
+          inputs[idx + 1].focus();
+        }
+      });
+
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !input.value && idx > 0) {
+          inputs[idx - 1].focus();
+        }
+        if (e.key === "Enter") {
+          verificarCodigo();
+        }
+      });
+    });
+
+    function verificarCodigo() {
+      const valores = inputs.map((el) => el.value.trim());
+
+      if (valores.some((v) => v === "")) {
+        mensajeEstado.textContent = "Completa los 4 recuadros con un número en cada uno.";
+        inputs.forEach((el) => {
+          if (!el.value.trim()) el.classList.add("error");
+        });
+        return;
+      }
+
+      let todosCorrectos = true;
+      inputs.forEach((el, i) => {
+        const esCorrecto = valores[i] === CLAVE_CORRECTA[i];
+        el.classList.toggle("correcto", esCorrecto);
+        el.classList.toggle("error", !esCorrecto);
+        if (!esCorrecto) todosCorrectos = false;
+      });
+
+      if (todosCorrectos) {
+        mensajeEstado.textContent = "";
+        setTimeout(() => {
+          vistaBloqueo.classList.add("oculta");
+          vistaCarta.classList.add("activa");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }, 280);
+      } else {
+        mensajeEstado.textContent = "Alguna cifra no coincide. Puedes revisar las pistas.";
+      }
+    }
+
+    btnDesbloquear.addEventListener("click", verificarCodigo);
+
+    btnBloquear.addEventListener("click", () => {
+      vistaCarta.classList.remove("activa");
+      vistaBloqueo.classList.remove("oculta");
+      inputs.forEach((el) => {
+        el.value = "";
+        el.classList.remove("correcto", "error");
+      });
+      mensajeEstado.textContent = "";
+      inputs[0].focus();
+    });
+
+    // Fondo animado de estrellas
+    const canvasEstrellas = document.getElementById("estrellas");
+    const ctxEstrellas = canvasEstrellas.getContext("2d");
+    let estrellas = [];
+
+    function crearEstrellas() {
+      canvasEstrellas.width = window.innerWidth;
+      canvasEstrellas.height = window.innerHeight;
+      const cantidad = Math.min(180, Math.floor((window.innerWidth * window.innerHeight) / 7500));
+
+      estrellas = Array.from({ length: cantidad }, () => ({
+        x: Math.random() * canvasEstrellas.width,
+        y: Math.random() * canvasEstrellas.height,
+        r: Math.random() * 1.9 + 0.5,
+        vel: Math.random() * 0.025 + 0.008,
+        fase: Math.random() * Math.PI * 2,
+        tono: Math.random() > 0.25 ? "230, 246, 255" : "255, 224, 130"
+      }));
+    }
+
+    function dibujarEstrellas(tiempo = 0) {
+      ctxEstrellas.clearRect(0, 0, canvasEstrellas.width, canvasEstrellas.height);
+
+      for (const s of estrellas) {
+        const alfa = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(tiempo * s.vel + s.fase));
+        ctxEstrellas.fillStyle = `rgba(${s.tono}, ${alfa.toFixed(3)})`;
+        ctxEstrellas.beginPath();
+        ctxEstrellas.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctxEstrellas.fill();
+      }
+
+      requestAnimationFrame(dibujarEstrellas);
+    }
+
+    window.addEventListener("resize", crearEstrellas);
+    crearEstrellas();
+    dibujarEstrellas();
+  </script>
+</body>
+</html>
