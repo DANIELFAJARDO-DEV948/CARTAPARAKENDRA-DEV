@@ -316,8 +316,66 @@
       color: var(--accent-cyan);
     }
 
+    /* Sección final "Te dedico" */
+    .dedicatoria-final {
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(110, 198, 255, 0.22);
+      text-align: center;
+    }
+
+    .btn-dedico {
+      background: linear-gradient(135deg, #5ce1ff 0%, #3b82f6 100%);
+      color: #041024;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 24px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(92, 225, 255, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-dedico:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(92, 225, 255, 0.42);
+    }
+
+    .caja-dedicatoria {
+      display: none;
+      margin-top: 16px;
+      background: rgba(5, 16, 34, 0.72);
+      border: 1px solid rgba(92, 225, 255, 0.32);
+      border-radius: 16px;
+      padding: 18px 20px;
+      text-align: left;
+      animation: aparecer 0.45s ease forwards;
+    }
+
+    .caja-dedicatoria.visible {
+      display: block;
+    }
+
+    .titulo-dedicatoria {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin-bottom: 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .motivo-dedicatoria {
+      font-family: "Playfair Display", serif;
+      font-size: 1.04rem;
+      line-height: 1.7;
+      color: var(--text-main);
+    }
+
     .acciones-carta {
-      margin-top: 28px;
+      margin-top: 24px;
       display: flex;
       justify-content: center;
     }
@@ -358,6 +416,8 @@
 </head>
 <body>
   <canvas id="estrellas"></canvas>
+  <!-- Pon aquí tu archivo de audio, por ejemplo: src="cancion.mp3" -->
+  <audio id="musicaDedicatoria" src="kendra.mp3" loop preload="none"></audio>
 
   <main class="contenedor">
     <section class="tarjeta">
@@ -442,9 +502,15 @@
         </blockquote>
 
         <div class="cuerpo-carta">
-          <p>❤️Hola kendra❤️,</p>
+          <p>❤️Hola kendra❤️</p>
           <p>
-           Si llegaste hasta aquí, es porque lograste descifrar cada una de las pistas, y la verdad es que no me sorprende en absoluto. Quise preparar este pequeño espacio desde cero, línea por línea, porque sentía que un mensaje normal no alcanzaba para decirte todo lo que he venido pensando y sintiendo en silencio.
+          
+          </p>
+          <p>
+          
+          </p>
+          <p>
+            Si llegaste hasta aquí, es porque lograste descifrar cada una de las pistas, y la verdad es que no me sorprende en absoluto. Quise preparar este pequeño espacio desde cero, línea por línea, porque sentía que un mensaje normal no alcanzaba para decirte todo lo que he venido pensando y sintiendo en silencio.
 Desde que empezamos a hablar y a coincidir más, hay algo en ti que me llama muchísimo la atención: la paz y la autenticidad con la que ves la vida. En un mundo donde casi todo va demasiado rápido y a veces se siente tan superficial, encontrar a alguien con tus valores, con esa firmeza en su fe y con una manera tan genuina de tratar a los demás es algo que valoro muchísimo.
 Admiro de verdad la luz que proyectas sin siquiera intentarlo. Me gusta cómo piensas, tu sentido del humor, los detalles que te importan y esa calma tan especial que se siente cuando platicamos. Cada conversación contigo me deja con ganas de seguir conociéndote más, de escuchar tus historias, tus sueños, tus metas y todo aquello que hace vibrar tu corazón.
 Quise poner estas palabras bajo un cielo lleno de estrellas porque me recuerdan que hay cosas que brillan con luz propia incluso en medio de la noche, y tú eres una de ellas. A veces uno pasa días guardándose cosas por miedo a complicar las cosas o a decir algo que no corresponda, pero hoy preferí ser honesto contigo desde el cariño y el respeto que te tengo.
@@ -452,13 +518,19 @@ Me gustas. Me gusta tu forma de ser, la energía que transmites y lo que me hace
 Pase lo que pase más adelante, sigo valorando muchísimo tu persona y el tiempo que hemos compartido. Gracias por ser tal como eres y por hacer que estos días se sientan un poco más bonitos. Ojalá estas palabras te lleguen con el mismo cariño con el que fueron escritas.
 Con mucho cariño
           </p>
-          <p>
-             
-          </p>
-          <p>
-           
-          </p>
           <p class="firma">Con mucho cariño,<br />Daniel❤️</p>
+        </div>
+
+        <!-- BOTÓN "TE DEDICO" AL FINAL -->
+        <div class="dedicatoria-final">
+          <button type="button" class="btn-dedico" id="btnTeDedico">Te dedico</button>
+
+          <div class="caja-dedicatoria" id="cajaDedicatoria">
+            <p class="titulo-dedicatoria">Por qué te la dedico</p>
+            <p class="motivo-dedicatoria" id="motivoDedicatoria">
+              Te dedico My Kind of Woman porque tiene esa dulzura honesta y sin pretensiones que me hace sentir cuando pienso en ti. La canción habla de encontrar a «mi tipo de mujer», a alguien con quien se siente natural y bonito estar, y de amar sin intentar cambiarla tal como es. Escucharla me recuerda lo mucho que me gustas, la paz que me da tu forma de ser y lo lindo que sería poder tener algo especial contigo, sin prisas y desde el corazón.
+            </p>
+          </div>
         </div>
 
         <div class="acciones-carta">
@@ -475,9 +547,23 @@ Con mucho cariño
     const inputs = Array.from(document.querySelectorAll(".cifra-input"));
     const btnDesbloquear = document.getElementById("btnDesbloquear");
     const btnBloquear = document.getElementById("btnBloquear");
+    const btnTeDedico = document.getElementById("btnTeDedico");
+    const cajaDedicatoria = document.getElementById("cajaDedicatoria");
+    const audioElemento = document.getElementById("musicaDedicatoria");
     const mensajeEstado = document.getElementById("mensajeEstado");
     const vistaBloqueo = document.getElementById("vistaBloqueo");
     const vistaCarta = document.getElementById("vistaCarta");
+
+    btnTeDedico.addEventListener("click", () => {
+      cajaDedicatoria.classList.add("visible");
+      if (audioElemento.getAttribute("src")) {
+        if (audioElemento.paused) {
+          audioElemento.play().catch(() => {});
+        } else {
+          audioElemento.pause();
+        }
+      }
+    });
 
     // Botones de pista
     document.querySelectorAll(".btn-pista").forEach((boton) => {
@@ -544,6 +630,10 @@ Con mucho cariño
     btnDesbloquear.addEventListener("click", verificarCodigo);
 
     btnBloquear.addEventListener("click", () => {
+      if (!audioElemento.paused) {
+        audioElemento.pause();
+      }
+      cajaDedicatoria.classList.remove("visible");
       vistaCarta.classList.remove("activa");
       vistaBloqueo.classList.remove("oculta");
       inputs.forEach((el) => {
